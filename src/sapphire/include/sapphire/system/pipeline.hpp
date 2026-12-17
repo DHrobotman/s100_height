@@ -1,0 +1,117 @@
+#pragma once
+
+#include <Eigen/Core>
+#include <chrono>
+#include <memory>
+#include <optional>
+#include <utility>
+#include <sapphire/backend/pose_graph.hpp>
+#include <sapphire/frontend/imu_init.hpp>
+#include <sapphire/common/types.hpp>
+
+namespace sapphire {
+
+class LidarInput;
+struct LidarData;
+struct AbnormalLidarPackets {
+  std::size_t frames = 0;
+  std::size_t points = 0;
+};
+
+/// Pipeline — public LiDAR-inertial odometry API.
+///
+/// The implementation lives in this class. Scan time comes from point timestamps.
+/// Zero ROS dependency, pure C++17 + Eigen.
+class Pipeline {
+ public:
+  explicit Pipeline(const Config& config);
+  ~Pipeline();
+
+  /// Whether initialization has completed.
+  bool initialized() const;
+
+  /// Access the initialization result (valid after initialized()).
+  /// Throws std::logic_error if called before initialization completes.
+  const ImuInitializer::Result& imuInitResult() const;
+
+  /// Wall-clock budget for a scan to wait until buffered IMU covers its
+  /// newest point time. Sensor time does not extend this wait.
+  static constexpr std::chrono::milliseconds kImuCoverageWait{500};
+
+  /// Feed one LiDAR scan. The scan time comes from point timestamps.
+  ///
+  /// Returns immediately, leaving latestResult() unchanged, when `points`
+  /// is null or empty, or when buffered IMU does not cover the newest
+  /// finite point time within kImuCoverageWait. The IMU mutex is released
+  /// while waiting, so pushImu() on another thread can satisfy the wait.
+  /// A single-threaded caller must push IMU through that scan end before
+  /// calling pushLidar().
+  void pushLidar(const PointCloudConstPtr& points);
+  AbnormalLidarPackets abnormalLidarPackets() const;
+
+  /// Feed raw IMU. Buffering a sample wakes a pushLidar() waiting for coverage.
+  void pushImu(const ImuData& imu);
+
+  /// Retrieve the most recent LiDAR result in the map frame. When PGO is
+  /// disabled, map and odom are identical.
+  OdometryResult latestResult(bool local = false) const;
+  Isometry3d mapFromOdom() const { return pgo_backend_.T_map_odom(); }
+  Isometry3d optimizedMapFromOdom() const { return pgo_backend_.optimizedMapFromOdom(); }
+  bool queuePrior(double stamp, const Isometry3d& pose, double sigma_m, double sigma_rad) {
+    return pgo_backend_.queuePrior(stamp, pose, sigma_m, sigma_rad);
+  }
+  void requestFullDeskew(bool enabled);
+  // Full cloud in the end IMU frame and its corrected local pose.
+  struct FullScan {
+    PointCloudConstPtr cloud;
+    Isometry3d odom_from_imu;
+    double stamp;
+  };
+  FullScan fullScan() const;
+
+  /// Retrieve the IMU-rate state propagated from the latest LiDAR correction.
+  /// Empty until the first LiDAR target has initialized the propagation base.
+  std::optional<OdometryResult> latestPropagatedResult(bool local = false) const;
+
+  /// Current total IMU biases.
+  Eigen::Vector3d accelBias() const;
+  Eigen::Vector3d gyroBias() const;
+
+  /// Retrieve the most recent deskewed point cloud in the world frame.
+  PointCloudConstPtr latestDeskewed(bool local = false) const;
+
+  /// Submap diagnostics, primarily useful for deterministic verification.
+  size_t keyframeCount() const;
+  PoseGraphStats poseGraphStats() const { return pgo_backend_.stats(); }
+  size_t submapTargetRevision() const;
+  /// Lidar-rate trajectory in the map frame. Empty when pose-graph
+  /// optimization is disabled. History follows each sample's keyframe.
+  MapTrajectory mapTrajectory() const { return pgo_backend_.mapTrajectory(); }
+
+  /// Finish the open submap before exporting the final map or trajectory.
+  void finishMapping() { pgo_backend_.finish(); }
+
+  PoseGraphSnapshot poseGraphSnapshot() const { return pgo_backend_.snapshot(); }
+  void requestPoseGraphSnapshot() { pgo_backend_.requestSnapshot(); }
+  void requestPoseGraphMap() { pgo_backend_.requestGlobalMap(); }
+  PointCloudConstPtr latestPoseGraphMap() const { return pgo_backend_.latestGlobalMap(); }
+
+ private:
+  friend class LidarInput;
+  bool isAbnormalLidarPacket(std::size_t points) const;
+  void recordAbnormalLidarPacket(std::size_t raw_points);
+  bool pushPreparedLidar(LidarData data);
+  struct ImuCoverage {
+    double first_received, oldest, newest;
+  };
+  std::optional<ImuCoverage> imuCoverage() const;
+
+  class Impl;
+  bool submitInertialFrame(InertialFrame&& frame);
+  void publishLiveCorrection(const Isometry3d& transform, double stamp, const Eigen::Vector3d& gravity_odom);
+
+  PoseGraphBackend pgo_backend_;
+  std::unique_ptr<Impl> impl_;
+};
+
+}  // namespace sapphire

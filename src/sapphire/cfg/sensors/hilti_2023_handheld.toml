@@ -1,0 +1,28 @@
+# HILTI 2023 handheld. Hesai PandarXT-32 and Alphasense Core IMU.
+
+# Base is the LiDAR frame used by the production trajectory.
+[[sensor.lidar]]
+id = 0
+topic = "/hesai/pandar"
+overlaps = []
+max_range_m = 0.0
+time_field = "timestamp"
+time_unit = "s"
+time_ref = "absolute"
+max_scan_duration = 0.2
+header_tolerance = 0.5
+require_point_time = true
+blind_radius = 0.0
+blind_area = [-0.5, -0.5, -0.5, 0.5, 0.5, 0.5]
+T_to_base = [0, 0, 0, 0, 0, 0, 1]
+
+[[sensor.imu]]
+id = 0
+topic = "/alphasense/imu"
+accel_unit = "m/s^2"
+gravity = 9.80665
+gyro_var = 0.01
+accel_var = 0.01
+gyro_bias_var = 0.0001
+accel_bias_var = 0.0001
+T_to_base = [-0.006730146149038543, -0.0068970498629990695, 0.049898628062256617, -0.7094397486399826, 0.70476513115476969, -0.0011357746983826351, -0.00025094595648000965]

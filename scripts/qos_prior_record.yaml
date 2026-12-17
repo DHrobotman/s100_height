@@ -1,0 +1,32 @@
+# Buffer sensor bursts while the recorder copies the two large scans.
+# Match the S100 drivers' offered reliability. Keep the filtered cloud best effort.
+/front_lidar/imu:
+  history: keep_last
+  depth: 1000
+  reliability: reliable
+  durability: volatile
+/front_lidar:
+  history: keep_last
+  depth: 32
+  reliability: reliable
+  durability: volatile
+/rear_lidar:
+  history: keep_last
+  depth: 32
+  reliability: reliable
+  durability: volatile
+/sapphire/odometry:
+  history: keep_last
+  depth: 512
+  reliability: reliable
+  durability: volatile
+/sapphire/pgo/map_from_odom:
+  history: keep_last
+  depth: 512
+  reliability: reliable
+  durability: volatile
+/local_mapping/lidar_world:
+  history: keep_last
+  depth: 32
+  reliability: best_effort
+  durability: volatile

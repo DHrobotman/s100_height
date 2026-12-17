@@ -1,0 +1,50 @@
+# S3E Bob Velodyne and IMU (DCL-SLAM dcl_lio_sam_vlp16_params_b.yaml).
+# profile. Gravity, crop box, and LiDAR time rules already matched Alpha.
+# Extrinsics stay Bob's lio_sam T_lb. Rotation is 1.21 deg; quaternion is xyzw.
+# Velodyne field "time" is seconds relative to the cloud header.
+# Measured span on Bob is 0.100 s (10 Hz).
+#
+#   ros2 launch sapphire_ros2 sapphire.launch.py \
+#     config_file:=/workspace/src/sapphire/cfg/s3e_bob.toml \
+#     lidar_topic:=/Bob/velodyne_points \
+#     imu_topic:=/Bob/imu/data
+
+[io]
+map_directory = "" # Empty uses the system temporary directory, typically /tmp.
+global_map_voxel_size = 0.8
+
+[odometry]
+voxel_size = 0.25
+voxel_capacity = 350000
+enable_map_feedback = true
+map_feedback_ba = false
+
+[odometry.crop_box]
+min_x = -0.5
+min_y = -0.5
+min_z = -0.5
+max_x = 0.5
+max_y = 0.5
+max_z = 0.5
+
+[submap]
+max_range_m = 80.0
+
+[sensor.lidar]
+max_range_m = 0.0
+time_field = "time"
+time_unit = "s"
+time_ref = "relative"
+max_scan_duration = 0.2
+header_tolerance = 0.5
+
+[sensor.imu]
+gravity = 9.79172227
+
+[extrinsics.T_imu_lidar]
+translation = [0.049603512631594, -0.092737045313503, 0.015313004887488]
+rotation_xyzw = [0.00246397, 0.00864399, 0.00555991, 0.99994415]
+
+[output]
+trajectory_dir = "/workspace/eval/estimates"
+trajectory_file = "sapphire/S3E_Library_1/bob.tum"

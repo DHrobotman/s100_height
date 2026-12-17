@@ -1,0 +1,66 @@
+# L2U-69V037, calibrated 2026-12-05. Source: data/calibration_results.yaml.
+# T_to_base uses [x_m, y_m, z_m, qx, qy, qz, qw] and maps the sensor frame onto URDF BASE_LINK.
+# lidar_front_to_imu_front and imu_front_to_base come from the URDF.
+# lidar_back_to_lidar_front comes from the lidar calibration.
+
+# Front LiDAR: F_AIRY_LINK -> BASE_LINK. Optical center is (0.29358, -0.00270, 0.07773).
+[[sensor.lidar]]
+id = 0
+topic = "/front_lidar"
+overlaps = [1]
+time_field = "timestamp"
+time_unit = "s"
+time_ref = "absolute"
+max_scan_duration = 0.2
+max_range_m = 40.0
+# RoboSense AIRY specification, typical range accuracy at 1 sigma.
+range_sigma_m = 0.015
+# Angular measurement sigma is unavailable. Zero selects the 0.001 m^2 transverse variance fallback.
+beam_sigma_deg = 0.0
+header_tolerance = 0.15
+require_point_time = true
+T_to_base = [0.293580673182, -0.002701660084, 0.077734387919, 0.323742862912, 0.622129653929, 0.325730854538, 0.634069919502]
+blind_radius = 0.5
+
+# Rear LiDAR: B_AIRY_LINK -> BASE_LINK via lidar_back_to_lidar_front.
+[[sensor.lidar]]
+id = 1
+topic = "/rear_lidar"
+overlaps = [0]
+time_field = "timestamp"
+time_unit = "s"
+time_ref = "absolute"
+max_scan_duration = 0.2
+max_range_m = 40.0
+# RoboSense AIRY specification, typical range accuracy at 1 sigma.
+range_sigma_m = 0.015
+# Angular measurement sigma is unavailable. Zero selects the 0.001 m^2 transverse variance fallback.
+beam_sigma_deg = 0.0
+header_tolerance = 0.5
+require_point_time = true
+T_to_base = [-0.185035621260, 0.004070305419, 0.118131293572, 0.012407146748, -0.001172704030, -0.985910841224, 0.166806776339]
+blind_radius = 0.50
+
+# [[sensor.imu]]
+# id = 0
+# topic = "/front_lidar/imu"
+# accel_unit = "g"
+# gravity = 9.80665
+# gyro_var = 0.01
+# accel_var = 0.01
+# gyro_bias_var = 0.0001
+# accel_bias_var = 0.0001
+# # F_AIRY_IMU_LINK -> BASE_LINK.
+# T_to_base = [0.289136732347, 0.003206123302, 0.078615288211, 0.678858310395, -0.221134532662, -0.665953866995, 0.216232189801]
+
+[[sensor.imu]]
+id = 1
+topic = "/rear_lidar/imu"
+accel_unit = "g"
+gravity = 9.80665
+gyro_var = 0.01
+accel_var = 0.01
+gyro_bias_var = 0.0001
+accel_bias_var = 0.0001
+# Nominal rear IMU in BASE_LINK: rear LiDAR extrinsic and the URDF lidar-to-IMU mount.
+T_to_base = [-0.187562211560, -0.001266927454, 0.113597334295, 0.584191721493, 0.811513399361, 0.010149500612, 0.007938692232]

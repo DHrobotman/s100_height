@@ -1,0 +1,28 @@
+# S3E Alpha. LiDAR-to-IMU transform from DCL-SLAM.
+
+# Base is the LiDAR frame used by the production trajectory.
+[[sensor.lidar]]
+id = 0
+topic = "/Alpha/velodyne_points"
+overlaps = []
+max_range_m = 0.0
+time_field = "time"
+time_unit = "s"
+time_ref = "relative"
+max_scan_duration = 0.2
+header_tolerance = 0.5
+require_point_time = true
+blind_radius = 0.0
+blind_area = [-0.5, -0.5, -0.5, 0.5, 0.5, 0.5]
+T_to_base = [0, 0, 0, 0, 0, 0, 1]
+
+[[sensor.imu]]
+id = 0
+topic = "/Alpha/imu/data"
+accel_unit = "m/s^2"
+gravity = 9.79172227
+gyro_var = 0.01
+accel_var = 0.01
+gyro_bias_var = 0.0001
+accel_bias_var = 0.0001
+T_to_base = [-0.042992460374600708, 0.14554516433910131, -0.010622113153742483, -0.00038180000064625097, -0.0046882000079354474, -0.015794720026734817, 0.99986419169241281]

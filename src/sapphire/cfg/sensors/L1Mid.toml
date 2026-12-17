@@ -1,0 +1,33 @@
+# Livox Mid-360 User Manual v1.2, "IMU Data". Base is the built-in IMU.
+# The IMU is at [11.0, 23.29, -44.12] mm in LiDAR coordinates, with aligned axes.
+# livox_ros_driver2 PointCloud2 (xfer_format = 0), with per-point timestamp in ns.
+
+[[sensor.lidar]]
+id = 0
+topic = "/livox/lidar"
+overlaps = []
+time_field = "timestamp"
+time_unit = "ns"
+time_ref = "absolute"
+max_scan_duration = 0.2
+# Rated range at 10% reflectivity and 100 klx.
+max_range_m = 40.0
+# Livox 1-sigma specification bounds, used as constant noise parameters.
+range_sigma_m = 0.02  # Rated at 10 m.
+beam_sigma_deg = 0.15
+header_tolerance = 0.5
+require_point_time = true
+blind_radius = 0.5
+T_to_base = [-0.011, -0.02329, 0.04412, 0, 0, 0, 1]
+
+[[sensor.imu]]
+id = 0
+topic = "/livox/imu"
+accel_unit = "g"
+gravity = 9.80665
+# defaults.
+gyro_var = 0.01
+accel_var = 0.01
+gyro_bias_var = 0.0001
+accel_bias_var = 0.0001
+T_to_base = [0, 0, 0, 0, 0, 0, 1]

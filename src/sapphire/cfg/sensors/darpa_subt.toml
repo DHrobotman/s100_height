@@ -1,0 +1,27 @@
+# SubT-MRS Final and Urban UGV. VLP-16 point times come from packet timestamps.
+# Offline replay finds /velodyne_packets and /imu/data by suffix and feeds decoded data.
+
+[[sensor.lidar]]
+id = 0
+topic = ""
+overlaps = []
+time_field = "timestamp"
+time_unit = "s"
+time_ref = "absolute"
+max_scan_duration = 0.2
+header_tolerance = 0.5
+require_point_time = true
+blind_radius = 0.5
+max_range_m = 0.0
+T_to_base = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+
+[[sensor.imu]]
+id = 0
+topic = ""
+accel_unit = "m/s^2"
+gravity = 9.80665
+gyro_var = 0.01
+accel_var = 0.01
+gyro_bias_var = 0.0001
+accel_bias_var = 0.0001
+T_to_base = [0, 0, 0, 0, 0, 0, 1]

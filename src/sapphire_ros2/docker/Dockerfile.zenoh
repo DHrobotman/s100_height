@@ -1,0 +1,26 @@
+# 在 sapphire:humble 之上叠加 zenoh RMW（rmw_zenoh_cpp），用于 zenoh 环境下的 SLAM 开发。
+#
+# 构建（直连外网，不走代理）:
+#   docker build -f src/sapphire_ros2/docker/Dockerfile.zenoh -t sapphire:humble-zenoh src/sapphire_ros2
+#
+# 运行由 docker-compose.yml 起两个容器（都是 host 网络）:
+#   zenoh-router  ->  ros2 run rmw_zenoh_cpp rmw_zenohd   (默认配置 listen tcp/[::]:7447)
+#   sapphire      ->  开发容器, RMW_IMPLEMENTATION=rmw_zenoh_cpp,
+#                     节点用包内默认 session 配置连 tcp/localhost:7447
+FROM sapphire:humble
+
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Humble 的 rmw_zenoh_cpp 由 ROS 官方 apt 源提供（会一并拉入 zenoh-cpp-vendor），
+# 不需要源码编译。rmw_zenohd（router 可执行文件）也来自这个包。
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ros-humble-rmw-zenoh-cpp \
+    && rm -rf /var/lib/apt/lists/*
+
+# 容器内默认用 zenoh 作为 RMW（docker-compose.yml 里也会显式再设一遍）
+ENV RMW_IMPLEMENTATION=rmw_zenoh_cpp
+
+WORKDIR /workspace
+CMD ["bash"]

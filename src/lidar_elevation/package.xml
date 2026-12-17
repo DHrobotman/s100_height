@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>lidar_elevation</name><version>0.1.0</version>
+  <description>Rolling elevation mapping from stereo depth and Sapphire odometry.</description>
+  <maintainer email="maintainer@example.com">Project maintainers</maintainer>
+  <license>Proprietary</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend><depend>sensor_msgs</depend><depend>nav_msgs</depend><depend>geometry_msgs</depend><depend>std_msgs</depend><depend>tf2</depend><depend>tf2_ros</depend>
+  <exec_depend>launch</exec_depend><exec_depend>launch_ros</exec_depend><exec_depend>sapphire_ros2</exec_depend>
+  <test_depend>rclpy</test_depend><test_depend>rosgraph_msgs</test_depend><test_depend>sensor_msgs_py</test_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

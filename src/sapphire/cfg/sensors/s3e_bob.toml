@@ -1,0 +1,28 @@
+# S3E Bob. LiDAR-to-IMU transform from DCL-SLAM.
+
+# Base is the LiDAR frame used by the production trajectory.
+[[sensor.lidar]]
+id = 0
+topic = "/Bob/velodyne_points"
+overlaps = []
+max_range_m = 0.0
+time_field = "time"
+time_unit = "s"
+time_ref = "relative"
+max_scan_duration = 0.2
+header_tolerance = 0.5
+require_point_time = true
+blind_radius = 0.0
+blind_area = [-0.5, -0.5, -0.5, 0.5, 0.5, 0.5]
+T_to_base = [0, 0, 0, 0, 0, 0, 1]
+
+[[sensor.imu]]
+id = 0
+topic = "/Bob/imu/data"
+accel_unit = "m/s^2"
+gravity = 9.79172227
+gyro_var = 0.01
+accel_var = 0.01
+gyro_bias_var = 0.0001
+accel_bias_var = 0.0001
+T_to_base = [-0.04829362472435296, 0.093202694911147771, -0.016617449558777656, -0.0024639699933106762, -0.0086439899765328142, -0.0055599099849056458, 0.99994414728529579]

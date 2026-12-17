@@ -1,0 +1,28 @@
+# Offline NCLT replay reads velodyne_hits.bin and ms25.csv directly.
+
+# Base is the LiDAR frame used by the production trajectory.
+[[sensor.lidar]]
+id = 0
+topic = ""
+overlaps = []
+time_field = "time"
+time_unit = "s"
+time_ref = "relative"
+max_scan_duration = 0.2
+header_tolerance = 0.5
+require_point_time = true
+max_range_m = 40.0
+blind_radius = 0.0
+blind_area = [-0.5, -0.5, -0.5, 0.5, 0.5, 0.5]
+T_to_base = [0, 0, 0, 0, 0, 0, 1]
+
+[[sensor.imu]]
+id = 0
+topic = ""
+accel_unit = "m/s^2"
+gravity = 9.8
+gyro_var = 0.01
+accel_var = 0.01
+gyro_bias_var = 0.0001
+accel_bias_var = 0.0001
+T_to_base = [0.17664455691016009, -0.10633521357472371, 0.24903518399622002, -0.00597961207123351, 0.0039921381329310534, 0.71142021019927848, 0.70273009868129299]
